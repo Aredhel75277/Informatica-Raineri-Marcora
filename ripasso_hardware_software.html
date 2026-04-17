@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hardware & Software — Ripasso Interattivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161921;
+    --surface2: #1e2230;
+    --border: #2a2f42;
+    --accent: #4f8ef7;
+    --accent2: #7c5cf6;
+    --accent3: #f7c34f;
+    --accent4: #4fc4a0;
+    --text: #e8eaf2;
+    --text-muted: #7a7f96;
+    --text-dim: #4a4f66;
+    --correct: #4fc4a0;
+    --wrong: #f76e6e;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* ─── Header ─── */
+  header {
+    background: linear-gradient(135deg, #0d0f14 0%, #1a1d2e 50%, #0d1020 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 32px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(79,142,247,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .chip {
+    display: inline-block;
+    background: rgba(79,142,247,0.1);
+    border: 1px solid rgba(79,142,247,0.3);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  header h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #ffffff 30%, #7c9fef 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+  header p {
+    color: var(--text-muted);
+    font-size: 15px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* ─── Nav tabs ─── */
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 28px 20px 0;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 22px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* ─── Main layout ─── */
+  main { max-width: 900px; margin: 0 auto; padding: 36px 24px 80px; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ─── Section title ─── */
+  .section-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ─── Cards ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 30px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+  .card:hover { border-color: var(--accent2); }
+  .card-tag {
+    position: absolute;
+    top: 18px; right: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card h3 .icon {
+    width: 32px; height: 32px;
+    background: rgba(79,142,247,0.12);
+    border: 1px solid rgba(79,142,247,0.25);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .card p { color: #b5b9ce; font-size: 15px; margin-bottom: 10px; }
+  .card p:last-child { margin-bottom: 0; }
+  .card ul { list-style: none; padding: 0; }
+  .card ul li {
+    color: #b5b9ce;
+    font-size: 14.5px;
+    padding: 6px 0 6px 18px;
+    position: relative;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .card ul li:last-child { border-bottom: none; }
+  .card ul li::before {
+    content: '▸';
+    position: absolute; left: 0;
+    color: var(--accent);
+    font-size: 12px;
+    top: 8px;
+  }
+  .highlight {
+    display: inline-block;
+    background: rgba(124,92,246,0.15);
+    border: 1px solid rgba(124,92,246,0.3);
+    color: #a78bfa;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin: 2px;
+  }
+
+  /* ─── CPU diagram ─── */
+  .cpu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .cpu-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .cpu-box:hover {
+    border-color: var(--accent);
+    background: rgba(79,142,247,0.07);
+    transform: translateY(-2px);
+  }
+  .cpu-box .name {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+  }
+  .cpu-box .desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+  /* ─── Cycle visual ─── */
+  .cycle-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 20px 0;
+    overflow-x: auto;
+    padding: 4px 0;
+  }
+  .cycle-step {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    text-align: center;
+    flex: 1;
+    min-width: 100px;
+  }
+  .cycle-step .num {
+    font-family: 'Space Mono', monospace;
+    font-size: 20px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .cycle-step .lbl { font-size: 13px; font-weight: 700; color: #fff; margin: 4px 0; }
+  .cycle-step .sub { font-size: 11.5px; color: var(--text-muted); }
+  .cycle-arrow { color: var(--accent); font-size: 22px; padding: 0 8px; flex-shrink: 0; opacity: 0.5; }
+
+  /* ─── Accordion ─── */
+  .accordion { margin-bottom: 12px; }
+  .acc-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .acc-header:hover { border-color: var(--accent); background: rgba(79,142,247,0.04); }
+  .acc-header.open { border-color: var(--accent); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .acc-arrow { transition: transform 0.3s; color: var(--accent); }
+  .acc-header.open .acc-arrow { transform: rotate(180deg); }
+  .acc-body {
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-top: none;
+    border-bottom-left-radius: var(--radius-sm);
+    border-bottom-right-radius: var(--radius-sm);
+    padding: 18px 20px;
+    display: none;
+    font-size: 14.5px;
+    color: #b5b9ce;
+    line-height: 1.7;
+  }
+  .acc-body.open { display: block; }
+
+  /* ─── QUIZ ─── */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    flex-wrap: gap;
+    gap: 12px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    margin-bottom: 30px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .score-badge {
+    background: rgba(79,142,247,0.1);
+    border: 1px solid rgba(79,142,247,0.3);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 20px;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 30px;
+    margin-bottom: 16px;
+    animation: fadeIn 0.35s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .q-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 22px;
+    line-height: 1.5;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 18px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14.5px;
+    color: var(--text);
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .option-btn .opt-letter {
+    width: 26px; height: 26px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    transition: all 0.18s;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(79,142,247,0.07);
+  }
+  .option-btn:hover:not(:disabled) .opt-letter {
+    background: var(--accent);
+    color: #fff;
+  }
+  .option-btn.correct { border-color: var(--correct); background: rgba(79,196,160,0.1); }
+  .option-btn.correct .opt-letter { background: var(--correct); color: #fff; }
+  .option-btn.wrong { border-color: var(--wrong); background: rgba(247,110,110,0.1); }
+  .option-btn.wrong .opt-letter { background: var(--wrong); color: #fff; }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: rgba(79,196,160,0.1); border: 1px solid rgba(79,196,160,0.3); color: #6fe8c4; }
+  .feedback-box.wrong { background: rgba(247,110,110,0.1); border: 1px solid rgba(247,110,110,0.3); color: #f9a3a3; }
+
+  .quiz-controls { display: flex; justify-content: flex-end; margin-top: 20px; gap: 10px; }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 11px 26px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+  }
+  .btn-primary:hover { background: #6aa0ff; transform: translateY(-1px); }
+  .btn-primary.visible { display: inline-block; }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--text-muted); color: var(--text); }
+
+  /* ─── Final score ─── */
+  .result-screen {
+    text-align: center;
+    padding: 60px 20px;
+    display: none;
+  }
+  .result-screen.show { display: block; }
+  .result-ring {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    border: 4px solid var(--accent);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 28px;
+    background: rgba(79,142,247,0.07);
+    box-shadow: 0 0 40px rgba(79,142,247,0.2);
+  }
+  .result-ring .big { font-size: 36px; font-weight: 700; color: #fff; }
+  .result-ring .small { font-size: 13px; color: var(--text-muted); font-family: 'Space Mono', monospace; }
+  .result-msg { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+  .result-sub { color: var(--text-muted); margin-bottom: 30px; font-size: 15px; }
+
+  /* ─── Matching exercise ─── */
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .match-col h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+  .match-item {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .match-item:hover { border-color: var(--accent2); }
+  .match-item.selected { border-color: var(--accent2); background: rgba(124,92,246,0.12); color: #fff; }
+  .match-item.matched-ok { border-color: var(--correct); background: rgba(79,196,160,0.1); color: #6fe8c4; cursor: default; }
+  .match-item.matched-err { border-color: var(--wrong); background: rgba(247,110,110,0.1); color: #f9a3a3; }
+  .match-feedback {
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+    text-align: center;
+  }
+
+  /* ─── Fill-blank ─── */
+  .blank-q { margin-bottom: 22px; }
+  .blank-q label { display: block; font-size: 15px; color: var(--text); margin-bottom: 10px; line-height: 1.6; }
+  .blank-q input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    width: 100%;
+    max-width: 360px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .blank-q input:focus { border-color: var(--accent); }
+  .blank-q input.ok { border-color: var(--correct); background: rgba(79,196,160,0.07); }
+  .blank-q input.err { border-color: var(--wrong); background: rgba(247,110,110,0.07); }
+  .blank-hint { font-size: 12px; margin-top: 6px; display: none; }
+  .blank-hint.show { display: block; }
+  .blank-hint.ok { color: var(--correct); }
+  .blank-hint.err { color: var(--wrong); }
+
+  /* ─── Scrollbar ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .cpu-grid { grid-template-columns: 1fr; }
+    .match-grid { grid-template-columns: 1fr; }
+    .cycle-row { flex-direction: column; align-items: stretch; }
+    .cycle-arrow { transform: rotate(90deg); align-self: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="chip">Informatica · Parte 2</div>
+  <h1>Hardware &amp; Software</h1>
+  <p>Ripasso interattivo con note, schemi e quiz per testare le tue conoscenze</p>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="showTab('ripasso')">📖 Ripasso</button>
+  <button class="tab-btn" onclick="showTab('cpu-schema')">🧠 Schema CPU</button>
+  <button class="tab-btn" onclick="showTab('quiz')">🎯 Quiz</button>
+  <button class="tab-btn" onclick="showTab('match')">🔗 Associa</button>
+  <button class="tab-btn" onclick="showTab('fill')">✏️ Completa</button>
+</nav>
+
+<main>
+
+<!-- ══════════════ RIPASSO ══════════════ -->
+<div id="ripasso" class="section active">
+  <p class="section-title">Ripasso</p>
+
+  <!-- CPU generale -->
+  <div class="card">
+    <span class="card-tag">Hardware</span>
+    <h3><span class="icon">🖥️</span>CPU — Il Processore</h3>
+    <p>Il processore è il <strong>centro operativo</strong> del computer: esegue istruzioni espresse in linguaggio macchina (sequenze di bit). La velocità attuale è circa <span class="highlight">4 GHz</span> (4 miliardi di operazioni/secondo).</p>
+    <p>Il ciclo fondamentale è composto da quattro fasi:</p>
+    <div class="cycle-row">
+      <div class="cycle-step"><div class="num">1</div><div class="lbl">Fetch</div><div class="sub">Recupera istruzione dalla memoria</div></div>
+      <div class="cycle-arrow">→</div>
+      <div class="cycle-step"><div class="num">2</div><div class="lbl">Decode</div><div class="sub">Traduce in operazioni elementari</div></div>
+      <div class="cycle-arrow">→</div>
+      <div class="cycle-step"><div class="num">3</div><div class="lbl">Execute</div><div class="sub">Esegue le operazioni</div></div>
+      <div class="cycle-arrow">→</div>
+      <div class="cycle-step"><div class="num">4</div><div class="lbl">Store</div><div class="sub">Salva il risultato in memoria</div></div>
+    </div>
+  </div>
+
+  <!-- Componenti CPU accordion -->
+  <div class="card">
+    <h3><span class="icon">⚙️</span>Componenti della CPU</h3>
+    <p style="margin-bottom:16px">Clicca su ogni componente per espanderlo:</p>
+
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">ALU — Arithmetic Logic Unit <span class="acc-arrow">▼</span></div>
+      <div class="acc-body">Esegue le <strong>operazioni aritmetiche elementari</strong> (somma, sottrazione) e le <strong>operazioni logiche</strong> (AND, OR) sulle singole stringhe di bit.</div>
+    </div>
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">CU — Control Unit <span class="acc-arrow">▼</span></div>
+      <div class="acc-body">Acquisisce istruzioni e dati dalla RAM, le scompone in istruzioni elementari e <strong>coordina</strong> ALU e gli altri componenti della CPU.</div>
+    </div>
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">Registri <span class="acc-arrow">▼</span></div>
+      <div class="acc-body">
+        Memorie molto veloci che contengono temporaneamente dati e indirizzi. Tipi principali:<br><br>
+        <span class="highlight">PC</span> — Program Counter: istruzione successiva da eseguire<br>
+        <span class="highlight">IR</span> — Instruction Register: istruzione in elaborazione<br>
+        <span class="highlight">MAR</span> — Memory Address Register: posizione del dato in RAM<br>
+        <span class="highlight">MDR</span> — Memory Data Register: dati in transito tra CPU e RAM<br>
+        <span class="highlight">PSW</span> — Process Status Word: risultati delle operazioni logiche (flag)
+      </div>
+    </div>
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">Cache <span class="acc-arrow">▼</span></div>
+      <div class="acc-body">Memoria veloce gestita <strong>dall'hardware</strong> che contiene le parti di dati/programmi della RAM usate più di frequente. Introdotta quando la velocità dei processori ha superato la velocità di accesso alla memoria principale. Sfrutta il <em>principio di località</em> dei programmi.</div>
+    </div>
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">Clock <span class="acc-arrow">▼</span></div>
+      <div class="acc-body">Circuito che produce segnali a intervalli regolari per <strong>sincronizzare</strong> tutti i componenti della CPU. Maggiore è la frequenza, più la CPU è potente.</div>
+    </div>
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">Tecnologia Multicore <span class="acc-arrow">▼</span></div>
+      <div class="acc-body">I processori moderni contengono più CPU interconnesse chiamate <strong>core</strong> (fino a 32). Ogni core elabora informazioni in <strong>parallelo</strong>: aumenta la velocità senza dover aumentare la frequenza del clock.</div>
+    </div>
+  </div>
+
+  <!-- Memoria virtuale -->
+  <div class="card">
+    <span class="card-tag">Memoria</span>
+    <h3><span class="icon">💾</span>Memoria Virtuale</h3>
+    <p>Se la RAM non è sufficiente, il sistema operativo usa parte della <strong>memoria di massa</strong> come RAM virtuale, chiamata <span class="highlight">swap</span>. I dati meno usati vengono spostati nello swap per liberare la RAM per i programmi attivi.</p>
+  </div>
+
+  <!-- Scheda grafica e bus -->
+  <div class="card">
+    <span class="card-tag">Hardware</span>
+    <h3><span class="icon">🎮</span>Scheda Grafica e BUS</h3>
+    <p><strong>Scheda grafica:</strong> preleva dati dalla memoria e li trasforma in output su schermo. Può avere un processore dedicato (<span class="highlight">GPU</span>) e una memoria dedicata (RAM video).</p>
+    <p style="margin-top:12px"><strong>BUS:</strong> i "fili" che collegano memorie, periferiche e CPU. Tipi:</p>
+    <ul>
+      <li><strong>Bus dati</strong> — bidirezionale: trasporta dati tra CPU e componenti</li>
+      <li><strong>Bus indirizzi</strong> — unidirezionale: trasporta indirizzi di memoria</li>
+      <li><strong>Bus controllo</strong> — coordina le attività del sistema</li>
+    </ul>
+  </div>
+
+  <!-- Scheda madre -->
+  <div class="card">
+    <span class="card-tag">Hardware</span>
+    <h3><span class="icon">🔌</span>Scheda Madre</h3>
+    <p>Supporto su cui vengono collegati, tramite i bus, CPU, memorie e periferiche I/O. Contiene anche:</p>
+    <ul>
+      <li>LED di stato</li>
+      <li>Batteria per mantenere il BIOS e il clock anche a computer spento</li>
+    </ul>
+  </div>
+
+  <!-- SOFTWARE -->
+  <p class="section-title" style="margin-top:36px">Software</p>
+
+  <div class="card">
+    <span class="card-tag">Software</span>
+    <h3><span class="icon">💿</span>Firmware</h3>
+    <p>Programma integrato in un componente elettronico (ROM o processore), installato dal produttore. Esempio: il <span class="highlight">BIOS</span> (Basic Input-Output System) che avvia il computer, effettua diagnostica hardware e carica il sistema operativo.</p>
+  </div>
+
+  <div class="card">
+    <span class="card-tag">Software</span>
+    <h3><span class="icon">🖱️</span>Software di Base</h3>
+    <ul>
+      <li><strong>Sistema operativo:</strong> rende operativo il computer. Può essere <em>proprietario</em> (Windows, macOS, iOS) o <em>open source</em> (Linux, Android)</li>
+      <li><strong>Compilatori:</strong> traducono il codice sorgente in linguaggio macchina</li>
+      <li><strong>Interpreti:</strong> eseguono programmi traducendo il codice sorgente un'istruzione per volta</li>
+      <li><strong>Librerie:</strong> raccolta di funzioni/strutture dati riutilizzabili (matematiche, I/O, ecc.)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="card-tag">Software</span>
+    <h3><span class="icon">🔧</span>Driver e Programmi Applicativi</h3>
+    <p><strong>Driver:</strong> programmi che permettono al sistema operativo di usare l'hardware tramite un'interfaccia standard. Sono specifici per ogni hardware e sistema operativo.</p>
+    <p style="margin-top:10px"><strong>Programmi applicativi:</strong> software ad alto livello per gli utenti (videogiochi, browser, chat, Office…).</p>
+  </div>
+</div>
+
+<!-- ══════════════ SCHEMA CPU ══════════════ -->
+<div id="cpu-schema" class="section">
+  <p class="section-title">Schema interattivo CPU</p>
+  <div class="card">
+    <h3><span class="icon">🧠</span>Struttura della CPU — passa il mouse su ogni blocco</h3>
+    <div class="cpu-grid">
+      <div class="cpu-box">
+        <div class="name">ALU</div>
+        <div class="desc">Esegue operazioni aritmetiche (somma, sottrazione) e logiche (AND, OR) su stringhe di bit</div>
+      </div>
+      <div class="cpu-box">
+        <div class="name">CU — Control Unit</div>
+        <div class="desc">Acquisisce istruzioni dalla RAM, le scompone e coordina le attività di tutti i componenti</div>
+      </div>
+      <div class="cpu-box">
+        <div class="name">Cache</div>
+        <div class="desc">Memoria veloce gestita dall'hardware. Contiene i dati più usati della RAM per accelerare i tempi di accesso</div>
+      </div>
+      <div class="cpu-box">
+        <div class="name">Clock</div>
+        <div class="desc">Genera segnali regolari per sincronizzare tutti i componenti. Frequenza attuale: ~4 GHz</div>
+      </div>
+      <div class="cpu-box">
+        <div class="name">Registri generali</div>
+        <div class="desc">R1, R2, R3… — contengono temporaneamente i dati utilizzati dalla ALU durante l'esecuzione</div>
+      </div>
+      <div class="cpu-box">
+        <div class="name">Registri speciali</div>
+        <div class="desc">PC, IR, MAR, MDR, PSW — ognuno ha un compito specifico per gestire l'esecuzione delle istruzioni</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">📋</span>Registri Speciali — dettaglio</h3>
+    <div class="cpu-grid">
+      <div class="cpu-box">
+        <div class="name">PC — Program Counter</div>
+        <div class="desc">Contiene l'indirizzo dell'istruzione successiva da eseguire</div>
+      </div>
+      <div class="cpu-box">
+        <div class="name">IR — Instruction Register</div>
+        <div class="desc">Contiene l'istruzione attualmente in fase di elaborazione</div>
+      </div>
+      <div class="cpu-box">
+        <div class="name">MAR — Memory Address Reg.</div>
+        <div class="desc">Contiene la posizione (indirizzo) di un dato nella RAM</div>
+      </div>
+      <div class="cpu-box">
+        <div class="name">MDR — Memory Data Reg.</div>
+        <div class="desc">Contiene i dati in transito tra la CPU e la RAM</div>
+      </div>
+      <div class="cpu-box" style="grid-column: span 2;">
+        <div class="name">PSW — Process Status Word</div>
+        <div class="desc">Contiene i risultati (flag) delle operazioni logiche eseguite dalla ALU (es. risultato zero, overflow…)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ QUIZ ══════════════ -->
+<div id="quiz" class="section">
+  <p class="section-title">Quiz a scelta multipla</p>
+  <div class="quiz-header">
+    <div id="q-counter" style="color:var(--text-muted);font-size:14px">Domanda 1 di 12</div>
+    <div class="score-badge">Punteggio: <span id="score-live">0</span></div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="q-progress" style="width:0%"></div></div>
+  <div id="quiz-area"></div>
+  <div class="quiz-controls">
+    <button class="btn-secondary" onclick="resetQuiz()">Ricomincia</button>
+    <button class="btn-primary" id="btn-next" onclick="nextQuestion()">Prossima →</button>
+  </div>
+  <div class="result-screen" id="result-screen">
+    <div class="result-ring">
+      <div class="big" id="final-score">0</div>
+      <div class="small">/ 12</div>
+    </div>
+    <div class="result-msg" id="result-msg">Ottimo lavoro!</div>
+    <div class="result-sub" id="result-sub">Hai risposto correttamente a X domande su 12.</div>
+    <button class="btn-primary visible" onclick="resetQuiz()">Riprova il quiz</button>
+  </div>
+</div>
+
+<!-- ══════════════ MATCH ══════════════ -->
+<div id="match" class="section">
+  <p class="section-title">Associa i termini</p>
+  <div class="card">
+    <h3><span class="icon">🔗</span>Collega ogni termine alla definizione corretta</h3>
+    <p style="color:var(--text-muted);font-size:14px;margin-bottom:20px">Clicca prima un termine a sinistra, poi la definizione corrispondente a destra.</p>
+    <div class="match-grid">
+      <div class="match-col">
+        <h4>Termine</h4>
+        <div id="match-left"></div>
+      </div>
+      <div class="match-col">
+        <h4>Definizione</h4>
+        <div id="match-right"></div>
+      </div>
+    </div>
+    <div class="match-feedback" id="match-feedback"></div>
+    <div style="margin-top:18px;display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn-secondary" onclick="resetMatch()">Ricomincia</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ FILL ══════════════ -->
+<div id="fill" class="section">
+  <p class="section-title">Completa le frasi</p>
+  <div class="card">
+    <h3><span class="icon">✏️</span>Inserisci il termine mancante</h3>
+    <p style="color:var(--text-muted);font-size:14px;margin-bottom:24px">Scrivi la parola o sigla che completa ogni definizione. Non è case-sensitive.</p>
+    <div id="fill-questions"></div>
+    <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn-secondary" onclick="resetFill()">Ricomincia</button>
+      <button class="btn-primary visible" onclick="checkFill()">Verifica risposte</button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ─── TAB NAVIGATION ───
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ─── ACCORDION ───
+function toggleAcc(header) {
+  const body = header.nextElementSibling;
+  const isOpen = header.classList.contains('open');
+  document.querySelectorAll('.acc-header').forEach(h => { h.classList.remove('open'); h.nextElementSibling.classList.remove('open'); });
+  if (!isOpen) { header.classList.add('open'); body.classList.add('open'); }
+}
+
+// ─── QUIZ DATA ───
+const quizData = [
+  { q: "Qual è la funzione principale del processore (CPU)?", opts: ["Gestire la scheda video", "Eseguire i processi (programmi) in linguaggio macchina", "Memorizzare dati permanentemente", "Collegare le periferiche al computer"], ans: 1, exp: "Il processore è il centro operativo del computer: esegue istruzioni espresse in linguaggio macchina." },
+  { q: "Quale delle seguenti è la frequenza standard attuale di un processore?", opts: ["400 MHz", "4 GHz", "40 GHz", "400 GHz"], ans: 1, exp: "Lo standard attuale è circa 4 GHz, cioè 4 miliardi di operazioni al secondo." },
+  { q: "Qual è la sequenza corretta del ciclo di esecuzione della CPU?", opts: ["Execute → Fetch → Decode → Store", "Fetch → Decode → Execute → Store", "Decode → Fetch → Store → Execute", "Store → Execute → Fetch → Decode"], ans: 1, exp: "Il ciclo è sempre: Fetch (recupera) → Decode (decodifica) → Execute (esegui) → Store (conserva)." },
+  { q: "Cosa fa l'ALU?", opts: ["Coordina tutti i componenti della CPU", "Memorizza temporaneamente le istruzioni", "Esegue operazioni aritmetiche e logiche sulle stringhe di bit", "Sincronizza i componenti con segnali a intervalli regolari"], ans: 2, exp: "ALU = Arithmetic Logic Unit: esegue somma, sottrazione, AND, OR sulle stringhe di bit." },
+  { q: "Il registro PC (Program Counter) contiene:", opts: ["I risultati delle operazioni logiche (flag)", "L'istruzione attualmente in elaborazione", "L'indirizzo dell'istruzione successiva da eseguire", "I dati in transito tra CPU e RAM"], ans: 2, exp: "PC = Program Counter: punta all'istruzione successiva da eseguire." },
+  { q: "A cosa serve la cache?", opts: ["Sostituire la RAM quando è esaurita", "Contenere le parti di dati/programmi più usate dalla RAM per velocizzare l'accesso", "Sincronizzare i componenti della CPU", "Eseguire i programmi applicativi"], ans: 1, exp: "La cache è una memoria veloce gestita dall'hardware che contiene i dati della RAM più frequentemente usati." },
+  { q: "In una CPU multicore, cosa si intende per 'core'?", opts: ["Un tipo di registro speciale", "Una singola CPU all'interno del processore", "La frequenza di clock massima raggiungibile", "Un bus di collegamento interno"], ans: 1, exp: "Nei processori multicore, ogni core è una singola CPU che può elaborare informazioni in parallelo." },
+  { q: "Cos'è la memoria swap?", opts: ["Una memoria più veloce della cache", "La RAM virtuale che usa parte della memoria di massa quando la RAM è insufficiente", "Un tipo di registro della CPU", "La memoria dedicata della scheda grafica"], ans: 1, exp: "Lo swap è la parte di memoria di massa usata come RAM virtuale, gestita dal sistema operativo." },
+  { q: "Qual è la differenza tra compilatore e interprete?", opts: ["Il compilatore è più lento dell'interprete", "Il compilatore traduce tutto il codice sorgente in linguaggio macchina; l'interprete lo esegue un'istruzione per volta", "L'interprete produce un file eseguibile permanente", "Non c'è differenza: entrambi producono linguaggio macchina nello stesso modo"], ans: 1, exp: "Il compilatore traduce l'intero codice sorgente. L'interprete traduce ed esegue un'istruzione alla volta direttamente dal sorgente." },
+  { q: "Cosa sono le librerie software?", opts: ["Programmi che gestiscono l'hardware", "Sistemi operativi open source", "Insiemi di funzioni o strutture dati predefinite e riutilizzabili", "Driver per dispositivi di input"], ans: 2, exp: "Le librerie sono raccolte di funzioni/strutture dati riutilizzabili (matematiche, I/O, ecc.) per evitare di riscrivere le stesse funzioni ogni volta." },
+  { q: "Qual è la funzione del BIOS?", opts: ["Gestire la grafica del computer", "Avviare il computer, effettuare diagnostica hardware e caricare il sistema operativo", "Tradurre il codice sorgente in linguaggio macchina", "Controllare le periferiche di input"], ans: 1, exp: "Il BIOS (Basic Input-Output System) è un firmware che effettua controlli diagnostici all'avvio e carica il sistema operativo." },
+  { q: "Linux e Android sono esempi di sistemi operativi:", opts: ["Proprietari, con licenza a pagamento", "Open source, con codice sorgente pubblico e modificabile", "Firmware integrati in componenti hardware", "Programmi applicativi per ufficio"], ans: 1, exp: "Linux e Android sono open source: il codice sorgente è pubblico e chiunque può modificarlo." }
+];
+
+let currentQ = 0, score = 0, answered = false;
+
+function renderQuestion() {
+  const area = document.getElementById('quiz-area');
+  const rs = document.getElementById('result-screen');
+  const btnNext = document.getElementById('btn-next');
+  if (currentQ >= quizData.length) {
+    area.style.display = 'none';
+    document.querySelector('.quiz-controls').style.display = 'none';
+    rs.classList.add('show');
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('result-sub').textContent = `Hai risposto correttamente a ${score} domande su ${quizData.length}.`;
+    const pct = score / quizData.length;
+    document.getElementById('result-msg').textContent = pct >= 0.9 ? '🏆 Eccellente!' : pct >= 0.7 ? '👍 Molto bene!' : pct >= 0.5 ? '📚 Quasi, ripassate ancora!' : '💪 Ripassate la teoria!';
+    return;
+  }
+  rs.classList.remove('show');
+  area.style.display = 'block';
+  document.querySelector('.quiz-controls').style.display = 'flex';
+  answered = false;
+  btnNext.classList.remove('visible');
+  const d = quizData[currentQ];
+  const letters = ['A','B','C','D'];
+  area.innerHTML = `
+    <div class="question-card">
+      <div class="q-num">Domanda ${currentQ+1} di ${quizData.length}</div>
+      <div class="q-text">${d.q}</div>
+      <div class="options">
+        ${d.opts.map((o,i) => `<button class="option-btn" onclick="selectOpt(this,${i},${d.ans},'${d.exp.replace(/'/g,"\\'")}')">
+          <span class="opt-letter">${letters[i]}</span>${o}
+        </button>`).join('')}
+      </div>
+      <div class="feedback-box" id="feedback"></div>
+    </div>`;
+  document.getElementById('q-counter').textContent = `Domanda ${currentQ+1} di ${quizData.length}`;
+  document.getElementById('q-progress').style.width = `${(currentQ/quizData.length)*100}%`;
+}
+
+function selectOpt(btn, chosen, correct, exp) {
+  if (answered) return;
+  answered = true;
+  const buttons = btn.parentElement.querySelectorAll('.option-btn');
+  buttons.forEach((b,i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add('correct');
+    else if (i === chosen && chosen !== correct) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show');
+  if (chosen === correct) {
+    score++;
+    document.getElementById('score-live').textContent = score;
+    fb.classList.add('correct');
+    fb.textContent = '✓ Corretto! ' + exp;
+  } else {
+    fb.classList.add('wrong');
+    fb.textContent = '✗ Risposta errata. ' + exp;
+  }
+  document.getElementById('btn-next').classList.add('visible');
+}
+
+function nextQuestion() { currentQ++; renderQuestion(); }
+function resetQuiz() {
+  currentQ = 0; score = 0;
+  document.getElementById('score-live').textContent = 0;
+  document.getElementById('result-screen').classList.remove('show');
+  document.querySelector('.quiz-controls').style.display = 'flex';
+  renderQuestion();
+}
+renderQuestion();
+
+// ─── MATCH DATA ───
+const matchPairs = [
+  { term: "ALU", def: "Esegue operazioni aritmetiche e logiche" },
+  { term: "Cache", def: "Memoria veloce gestita dall'hardware con dati più usati" },
+  { term: "BIOS", def: "Firmware che avvia il computer e carica il S.O." },
+  { term: "Swap", def: "Memoria di massa usata come RAM virtuale" },
+  { term: "Driver", def: "Programma che permette al S.O. di usare l'hardware" },
+  { term: "PC (registro)", def: "Contiene l'indirizzo dell'istruzione successiva" },
+  { term: "Compilatore", def: "Traduce l'intero codice sorgente in linguaggio macchina" },
+  { term: "GPU", def: "Processore specializzato della scheda grafica" },
+];
+
+let matchSelected = null;
+let matchDone = 0;
+
+function renderMatch() {
+  matchSelected = null; matchDone = 0;
+  const shuffledDefs = [...matchPairs].sort(() => Math.random() - 0.5);
+  const left = document.getElementById('match-left');
+  const right = document.getElementById('match-right');
+  left.innerHTML = matchPairs.map((p,i) => `<div class="match-item" data-idx="${i}" data-side="left" onclick="selectMatch(this)">${p.term}</div>`).join('');
+  right.innerHTML = shuffledDefs.map((p,i) => `<div class="match-item" data-def="${matchPairs.indexOf(p)}" data-side="right" onclick="selectMatch(this)">${p.def}</div>`).join('');
+  document.getElementById('match-feedback').textContent = '';
+}
+
+function selectMatch(el) {
+  if (el.classList.contains('matched-ok')) return;
+  const side = el.dataset.side;
+  if (!matchSelected) {
+    if (side !== 'left') return;
+    document.querySelectorAll('.match-item').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    matchSelected = el;
+  } else {
+    if (side === 'left') {
+      document.querySelectorAll('.match-item').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      matchSelected = el;
+      return;
+    }
+    const termIdx = parseInt(matchSelected.dataset.idx);
+    const defIdx = parseInt(el.dataset.def);
+    if (termIdx === defIdx) {
+      matchSelected.classList.remove('selected'); matchSelected.classList.add('matched-ok');
+      el.classList.add('matched-ok');
+      matchDone++;
+      document.getElementById('match-feedback').textContent = matchDone === matchPairs.length ? '🎉 Tutti associati correttamente!' : `✓ Corretto! (${matchDone}/${matchPairs.length})`;
+    } else {
+      matchSelected.classList.remove('selected'); matchSelected.classList.add('matched-err');
+      el.classList.add('matched-err');
+      document.getElementById('match-feedback').textContent = `✗ Abbinamento errato. Riprova!`;
+      setTimeout(() => {
+        matchSelected.classList.remove('matched-err');
+        el.classList.remove('matched-err');
+        document.getElementById('match-feedback').textContent = '';
+      }, 1200);
+    }
+    matchSelected = null;
+  }
+}
+
+function resetMatch() { renderMatch(); }
+renderMatch();
+
+// ─── FILL IN THE BLANK ───
+const fillData = [
+  { text: "La sigla _______ indica l'unità aritmetico-logica della CPU.", answer: "ALU" },
+  { text: "Il registro _______ contiene l'indirizzo dell'istruzione successiva da eseguire.", answer: "PC" },
+  { text: "Il _______ è un circuito che produce segnali regolari per sincronizzare la CPU.", answer: "clock" },
+  { text: "Nei processori multicore, ogni singola CPU interna si chiama _______.", answer: "core" },
+  { text: "Il firmware che avvia il computer si chiama _______.", answer: "BIOS" },
+  { text: "La memoria _______ è gestita dal sistema operativo e usa la memoria di massa come RAM virtuale.", answer: "swap" },
+  { text: "Linux è un esempio di sistema operativo _______ (il codice sorgente è pubblico).", answer: "open source" },
+  { text: "Il _______ traduce il codice sorgente in linguaggio macchina in un unico passaggio.", answer: "compilatore" },
+  { text: "Il registro _______ contiene i dati in transito tra CPU e RAM.", answer: "MDR" },
+  { text: "La scheda grafica può contenere un processore specializzato chiamato _______.", answer: "GPU" },
+];
+
+function renderFill() {
+  const cont = document.getElementById('fill-questions');
+  cont.innerHTML = fillData.map((d,i) => `
+    <div class="blank-q">
+      <label>${i+1}. ${d.text}</label>
+      <input type="text" id="fill-${i}" placeholder="Scrivi qui…" autocomplete="off">
+      <div class="blank-hint" id="hint-${i}"></div>
+    </div>`).join('');
+}
+
+function checkFill() {
+  fillData.forEach((d,i) => {
+    const input = document.getElementById(`fill-${i}`);
+    const hint = document.getElementById(`hint-${i}`);
+    const val = input.value.trim().toLowerCase();
+    const ok = val === d.answer.toLowerCase();
+    input.className = ok ? 'ok' : 'err';
+    hint.className = `blank-hint show ${ok ? 'ok' : 'err'}`;
+    hint.textContent = ok ? '✓ Corretto!' : `✗ Risposta corretta: "${d.answer}"`;
+  });
+}
+
+function resetFill() {
+  renderFill();
+}
+renderFill();
+</script>
+</body>
+</html>
